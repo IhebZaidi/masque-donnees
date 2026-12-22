@@ -11,7 +11,7 @@
 ![Terminal : l'outil masque un message, puis affiche le résultat](assets/demo.svg)
 
 > [!WARNING]
-> La détection n'est pas parfaite. Les **noms et les adresses postales ne sont pas détectés automatiquement** : donnez-les vous-même avec [`--words`](#mots). Relisez toujours le résultat avant de le partager.
+> La détection n'est pas parfaite. Par défaut, les **noms et les adresses postales ne sont pas masqués** : voyez [Masquer des noms](#mots). Relisez toujours le résultat avant de le partager.
 
 ## Sommaire
 
@@ -43,7 +43,7 @@ id;nom;email;telephone;iban
 3;Alice Exemple;[EMAIL_1];[TELEPHONE_1];[IBAN_1]
 ```
 
-Les lignes 1 et 3 désignent la même personne : elles reçoivent **les mêmes étiquettes**, même si les données sont écrites différemment. Le fichier reste donc exploitable. Les noms, eux, sont toujours là : [ajoutez une liste de mots](#mots) pour les masquer aussi.
+Les lignes 1 et 3 désignent la même personne : elles reçoivent **les mêmes étiquettes**, même si les données sont écrites différemment. Le fichier reste donc exploitable. Les noms, eux, sont toujours là : [deux options](#mots) permettent de les masquer aussi.
 
 <a id="usages"></a>
 
@@ -139,7 +139,18 @@ Le prénom « Alice » est resté. La section suivante montre comment le masquer
 
 ## <img src="assets/icons/mots.svg" width="22" height="22" alt=""> Masquer des noms
 
-L'outil ne devine pas les noms, mais vous pouvez lui donner la liste de ceux à masquer : personnes, entreprises, projets, villes…
+Deux méthodes, que vous pouvez combiner :
+
+| | `--words LISTE` | `--noms` |
+|---|---|---|
+| Principe | Vous donnez les mots à masquer | Un modèle d'IA local cherche les noms de personnes |
+| Installation | Rien à ajouter | spaCy et un modèle français |
+| Fiabilité | Masque tout ce que vous listez | Rate des noms et peut se tromper |
+| À choisir si | Vous connaissez les noms | Vous ne les connaissez pas à l'avance |
+
+### Avec votre liste : `--words`
+
+Elle peut contenir des personnes, des entreprises, des projets, des villes…
 
 **1.** Créez un fichier `mes-mots.txt`, encodé en UTF-8, avec un mot ou une expression par ligne. Exemple avec [`exemples/mots.txt`](exemples/mots.txt) :
 
@@ -184,6 +195,51 @@ id;nom;email;telephone;iban
 > [!IMPORTANT]
 > Votre liste contient des données personnelles. Ne la partagez pas avec le fichier masqué. Dans ce projet, Git ignore `mes-mots.txt`.
 
+### Automatiquement : `--noms`
+
+**1.** Installez spaCy et son modèle français, une seule fois, depuis le dossier du projet :
+
+```bash
+python -m pip install ".[noms]"
+python -m spacy download fr_core_news_md
+```
+
+**2.** Ajoutez l'option `--noms`. Exemple avec [`exemples/courrier.txt`](exemples/courrier.txt) :
+
+```console
+$ masque-donnees exemples/courrier.txt --noms
+Données trouvées :
+  email      1
+  iban       0
+  nir        0
+  carte      0
+  telephone  1
+  nom        6
+  total      8
+Fichier créé : exemples/courrier.masque.txt
+Relisez-le avant de le partager : la détection n'est pas parfaite.
+```
+
+**3.** Relisez le résultat :
+
+```text
+Bonjour Mme [NOM_1],
+
+Le dossier a été transmis à [NOM_2], qui remplace [NOM_3].
+Vous pouvez écrire à [EMAIL_1] ou appeler le [TELEPHONE_1].
+Mme [NOM_1] et [NOM_2] se verront lundi à Lyon.
+
+Cordialement,
+[NOM_4]
+```
+
+- Un nom reconnu une fois est masqué partout dans le fichier : ici, `DUPONT` l'est aussi.
+- Seules les personnes sont cherchées. Les villes et les entreprises restent : ajoutez-les avec `--words`.
+- Le modèle tourne sur votre machine. Internet sert seulement à l'installer.
+
+> [!WARNING]
+> `--noms` ne trouve pas tout. Il rate souvent les prénoms seuls, les noms en minuscules et certains noms de famille isolés. Dans [`exemples/message.txt`](exemples/message.txt), par exemple, il ne voit pas « Alice ». Pour les noms que vous connaissez, ajoutez `--words` : `masque-donnees fichier.txt --noms --words mes-mots.txt`.
+
 <a id="docker"></a>
 
 ## <img src="assets/icons/docker.svg" width="22" height="22" alt=""> Avec Docker
@@ -208,6 +264,7 @@ docker run --rm --network none --user "$(id -u):$(id -g)" -v "${PWD}:/data" masq
 
 - `--network none` coupe le réseau du conteneur : vos données ne peuvent pas en sortir par Internet.
 - `-v "${PWD}:/data"` donne accès au dossier courant, et à lui seul. Utilisez des chemins relatifs à ce dossier.
+- L'image reste légère : elle ne contient pas spaCy, donc `--noms` n'y est pas disponible. `--words` fonctionne.
 - Le conteneur ne tourne pas en administrateur et disparaît après usage. Le fichier masqué reste dans votre dossier.
 
 <a id="options"></a>
@@ -220,6 +277,7 @@ docker run --rm --network none --user "$(id -u):$(id -g)" -v "${PWD}:/data" masq
 | `--dry-run` | Compte les données sans créer de fichier. |
 | `--only TYPES` | Masque seulement certains types, par exemple `--only email,iban`. |
 | `--words LISTE` | Masque aussi les mots d'une liste, un par ligne. |
+| `--noms` | Cherche aussi les noms de personnes. Demande spaCy. |
 | `--force` | Remplace le fichier de sortie s'il existe déjà. |
 | `--version` | Affiche la version. |
 | `-h`, `--help` | Affiche l'aide. |
@@ -242,6 +300,7 @@ Options:
                        carte, telephone
   --words LISTE        fichier de mots à masquer aussi (noms, entreprises), un par
                        ligne
+  --noms               cherche aussi les noms de personnes (demande spaCy, imparfait)
   --force              remplace le fichier de sortie s'il existe
   --version            affiche la version
   -h, --help           affiche cette aide
@@ -263,12 +322,13 @@ Formats acceptés : `.txt`, `.md`, `.log` et `.csv`, encodés en UTF-8.
 | `carte` | `4111 1111 1111 1111` | `[CARTE_1]` | Algorithme de Luhn |
 | `telephone` | `06 39 98 12 34`, `+33 6 39 98 12 34` | `[TELEPHONE_1]` | Format français |
 | `mot` | `Alice Exemple` | `[MOT_1]` | Présent dans votre liste `--words` |
+| `nom` | `Jean-Pierre Martin` | `[NOM_1]` | Deviné par un modèle, avec `--noms` |
 
 <a id="architecture"></a>
 
 ## <img src="assets/icons/architecture.svg" width="22" height="22" alt=""> Architecture
 
-L'outil est fait de trois fichiers, avec un rôle chacun : `cli.py` parle avec vous, `detectors.py` cherche, `masker.py` remplace.
+L'outil est fait de trois fichiers principaux, avec un rôle chacun : `cli.py` parle avec vous, `detectors.py` cherche, `masker.py` remplace. Un quatrième, `names.py`, ne sert qu'avec l'option `--noms`.
 
 ```mermaid
 flowchart TD
@@ -301,7 +361,7 @@ Alice : 06 39 98 12 34 ou +33 6 39 98 12 34
 
 **2. Ouvrir le fichier.** Il vérifie que le fichier existe, que son format est accepté et qu'il est en UTF-8. L'original est seulement lu.
 
-**3. Chercher et vérifier.** Chaque détecteur parcourt le texte, dans cet ordre : e-mails, IBAN, NIR, cartes, téléphones, puis votre liste. Quand le format contient une clé de contrôle, un calcul confirme le numéro. Ici, le détecteur de téléphones renvoie la position de chaque numéro et une **clé** commune :
+**3. Chercher et vérifier.** Chaque détecteur parcourt le texte, dans cet ordre : e-mails, IBAN, NIR, cartes, téléphones, puis votre liste (`--words`) et les noms (`--noms`). Quand le format contient une clé de contrôle, un calcul confirme le numéro. Ici, le détecteur de téléphones renvoie la position de chaque numéro et une **clé** commune :
 
 | Texte trouvé | Position | Clé |
 |---|---|---|
@@ -327,7 +387,8 @@ masque-donnees/
 │   ├── __main__.py      permet « python -m masque_donnees »
 │   ├── cli.py           options, lecture, écriture, messages
 │   ├── detectors.py     recherche et vérification des données
-│   └── masker.py        étiquettes stables et remplacement
+│   ├── masker.py        étiquettes stables et remplacement
+│   └── names.py         détection facultative des noms
 ├── tests/               tests automatisés
 ├── exemples/            fichiers fictifs
 ├── assets/              images de ce README
@@ -382,6 +443,25 @@ Trois fonctions servent de contrôle, pour éviter de masquer n'importe quel nom
 | `_effacer` | Cache un passage déjà trouvé aux détecteurs suivants |
 | `_premier_numero_libre` | Évite de réutiliser une étiquette déjà présente dans le texte |
 
+### `names.py` : deviner les noms, avec `--noms`
+
+| Fonction | Ce qu'elle fait |
+|---|---|
+| `charger_modele` | Charge spaCy et son modèle français |
+| `detecteur_de_noms` | Découpe le texte en lignes et en cellules, les fait lire au modèle, puis cherche partout les noms reconnus |
+| `nettoyer` | Retire « Mme » ou « M. » et écarte ce qui n'est pas un nom |
+
+### Les bibliothèques utilisées
+
+| Bibliothèque | Rôle | Fournie avec Python |
+|---|---|---|
+| `re` | Chercher les données d'après leur forme | Oui |
+| `argparse` | Lire les options | Oui |
+| `pathlib` | Lire et créer les fichiers | Oui |
+| `unicodedata` | Ignorer les accents | Oui |
+| `spaCy` | Reconnaître les noms, avec `--noms` | Non, facultative |
+| `pytest` | Lancer les tests | Non, pour le développement |
+
 ### L'utiliser dans votre code Python
 
 ```python
@@ -425,15 +505,17 @@ L'option `--only plaque` et l'aide se mettent à jour toutes seules.
 
 **Ce que l'outil garantit**
 
-- Il n'effectue aucun accès réseau et n'a aucune dépendance à l'exécution.
+- Il n'effectue aucun accès réseau, même avec `--noms`.
+- Il n'a aucune dépendance obligatoire.
 - Il refuse d'écrire sur le fichier original, même avec `--force`.
 - Il n'affiche jamais les données trouvées, seulement leur nombre.
 - Il n'enregistre aucune table de correspondance entre étiquettes et données.
 
 **Ce qu'il ne fait pas**
 
-- Il ne devine ni les noms, ni les adresses postales, ni les dates de naissance. L'option `--words` masque seulement ce que vous listez.
-- Il n'utilise pas d'intelligence artificielle et ne comprend pas le sens du texte.
+- Il ne détecte ni les adresses postales, ni les dates de naissance.
+- Sans option, il ne masque pas les noms. `--noms` en trouve une partie, `--words` masque seulement ce que vous listez.
+- Il ne comprend pas le sens du texte. Seule l'option `--noms` utilise un modèle d'IA, en local.
 - Il ne reconnaît que les téléphones au format français métropolitain (`0…` ou `+33`).
 - Il manque les numéros abîmés par un tableur, par exemple sans le `0` initial.
 - Il manque les numéros coupés par un retour à la ligne et ceux dont la clé est fausse ou absente.
@@ -459,9 +541,9 @@ Les contributions sont bienvenues : lisez [CONTRIBUTING.md](CONTRIBUTING.md). Ne
 
 ## <img src="assets/icons/english.svg" width="22" height="22" alt=""> English summary
 
-`masque-donnees` is a command-line tool that replaces personal data in `.txt`, `.md`, `.log` and `.csv` files with stable placeholders such as `[EMAIL_1]`. It detects emails, IBANs, payment cards, French phone numbers and French social security numbers. It runs entirely offline, never edits the original file and has no runtime dependencies.
+`masque-donnees` is a command-line tool that replaces personal data in `.txt`, `.md`, `.log` and `.csv` files with stable placeholders such as `[EMAIL_1]`. It detects emails, IBANs, payment cards, French phone numbers and French social security numbers. It runs entirely offline, never edits the original file and has no required dependencies.
 
-Names and postal addresses are **not** detected automatically: list them in a text file and pass it with `--words`. Always review the output before sharing it.
+Names are not masked by default: list them in a text file with `--words`, or use `--noms` to find French person names with a local spaCy model (optional install, imperfect). Postal addresses are **not** detected. Always review the output before sharing it.
 
 ```bash
 python -m pip install .

@@ -40,3 +40,18 @@ jobs:
             -v "$PWD:/data" masque-donnees exemples/message.txt --words exemples/mots.txt
           grep -F "[EMAIL_1]" exemples/message.masque.txt
           ! grep -Fi "alice" exemples/message.masque.txt
+
+  noms:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: python -m pip install ".[dev,noms]"
+      - run: python -m spacy download fr_core_news_md
+      - run: python -m pytest
+      - name: Détecter les noms d'un exemple
+        run: |
+          masque-donnees exemples/courrier.txt --noms
+          ! grep -E "Dupont|DUPONT|Martin|Lefèvre" exemples/courrier.masque.txt

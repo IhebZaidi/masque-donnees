@@ -15,6 +15,7 @@ dependencies = []
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+noms = ["spacy>=3.8,<4"]
 
 [project.scripts]
 masque-donnees = "masque_donnees.cli:main"

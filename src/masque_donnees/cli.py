@@ -9,6 +9,7 @@ from pathlib import Path
 from . import __version__
 from .detectors import DETECTEURS, Detecteur, detecteur_de_mots
 from .masker import masquer
+from .names import INSTALLATION, NomsIndisponibles, charger_modele, detecteur_de_noms
 
 EXTENSIONS = (".txt", ".md", ".log", ".csv")
 NOMS = tuple(d.nom for d in DETECTEURS)
@@ -74,6 +75,10 @@ def creer_analyseur() -> Analyseur:
     options.add_argument(
         "--words", metavar="LISTE", type=Path,
         help="fichier de mots à masquer aussi (noms, entreprises), un par ligne",
+    )
+    options.add_argument(
+        "--noms", action="store_true",
+        help="cherche aussi les noms de personnes (demande spaCy, imparfait)",
     )
     options.add_argument(
         "--force", action="store_true", help="remplace le fichier de sortie s'il existe"
@@ -143,13 +148,16 @@ def main(argv: list[str] | None = None) -> int:
     try:
         original = lire(source)
         entrees = [source]
-        detecteurs = DETECTEURS
-        seulement = options.only
+        # Mots et noms en dernier : une adresse e-mail qui contient un nom
+        # est masquée en entier. La liste de l'utilisateur prime sur le modèle.
+        ajouts: tuple[Detecteur, ...] = ()
         if options.words:
             entrees.append(options.words)
-            # En dernier : une adresse e-mail qui contient un nom reste entière.
-            detecteurs += (lire_mots(options.words),)
-            seulement = seulement and seulement | {"mot"}
+            ajouts += (lire_mots(options.words),)
+        if options.noms:
+            ajouts += (detecteur_de_noms(charger_modele()),)
+        detecteurs = DETECTEURS + ajouts
+        seulement = options.only and options.only | {d.nom for d in ajouts}
         texte, comptes = masquer(original, seulement, detecteurs)
         if not options.dry_run:
             sortie = options.output or source.with_name(
@@ -158,6 +166,13 @@ def main(argv: list[str] | None = None) -> int:
             ecrire(sortie, texte, entrees, options.force)
     except Erreur as erreur:
         print(f"Erreur : {erreur}", file=sys.stderr)
+        return 1
+    except NomsIndisponibles as erreur:
+        print(
+            f"Erreur : --noms est impossible, {erreur}.\n"
+            f"Depuis le dossier du projet, lancez :\n{INSTALLATION}",
+            file=sys.stderr,
+        )
         return 1
     except OSError as erreur:
         print(f"Erreur : accès au fichier impossible ({erreur}).", file=sys.stderr)

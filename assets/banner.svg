@@ -3,7 +3,7 @@
 <g font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif">
 <text x="64" y="142" font-size="60" font-weight="700" fill="#ffffff">masque-donnees</text>
 <text x="64" y="196" font-size="27" fill="#cfe5df">Vos fichiers, sans vos données personnelles.</text>
-<text x="64" y="236" font-size="22" fill="#9cc7bd">100 % en local. Aucune dépendance.</text>
+<text x="64" y="236" font-size="22" fill="#9cc7bd">100 % en local. Aucune dépendance obligatoire.</text>
 </g>
 <rect x="736" y="48" width="400" height="224" rx="14" fill="#fbf8ef"/>
 <g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" font-size="20" fill="#29423d">

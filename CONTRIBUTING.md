@@ -16,7 +16,7 @@ python -m pytest
 - **Aucune vraie donnée personnelle**, ni dans le code, ni dans les tests, ni dans les tickets.
   - E-mails : domaines `example.com`, `example.org`, `example.net`.
   - Mobiles : plage `06 39 98 xx xx`, réservée à la fiction.
-- Aucune dépendance à l'exécution et aucun accès réseau.
+- Aucune dépendance obligatoire et aucun accès réseau. spaCy reste facultatif, réservé à `--noms`.
 - Un nouveau détecteur vient avec des tests : valeurs valides, valeurs invalides et faux positifs.
 - L'outil ne doit jamais afficher une donnée trouvée.
 
