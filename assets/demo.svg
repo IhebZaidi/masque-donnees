@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 494" width="860" height="494" role="img" aria-label="Démonstration de masque-donnees dans un terminal">
+<rect x="1" y="1" width="858" height="492" rx="12" fill="#10201e" stroke="#2f5650" stroke-width="2"/>
+<circle cx="26" cy="24" r="6" fill="#4b6f69"/><circle cx="46" cy="24" r="6" fill="#4b6f69"/><circle cx="66" cy="24" r="6" fill="#4b6f69"/>
+<path d="M1 46H859" stroke="#2f5650"/>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" font-size="15" fill="#d6e6e2" xml:space="preserve">
+<text x="24" y="76"><tspan fill="#5fd6b4" font-weight="bold">$ </tspan><tspan fill="#ffffff">masque-donnees exemples/message.txt</tspan></text>
+<text x="24" y="100">Données trouvées :</text>
+<text x="24" y="124">  email      1</text>
+<text x="24" y="148">  iban       0</text>
+<text x="24" y="172">  nir        1</text>
+<text x="24" y="196">  carte      1</text>
+<text x="24" y="220">  telephone  2</text>
+<text x="24" y="244">  total      5</text>
+<text x="24" y="268">Fichier créé : exemples/message.masque.txt</text>
+<text x="24" y="292">Relisez-le avant de le partager : la détection n&#x27;est pas parfaite.</text>
+<text x="24" y="340"><tspan fill="#5fd6b4" font-weight="bold">$ </tspan><tspan fill="#ffffff">cat exemples/message.masque.txt</tspan></text>
+<text x="24" y="364">Bonjour, je suis Alice.</text>
+<text x="24" y="388">Mon e-mail : <tspan fill="#ffc857" font-weight="bold">[EMAIL_1]</tspan>, mon téléphone : <tspan fill="#ffc857" font-weight="bold">[TELEPHONE_1]</tspan>.</text>
+<text x="24" y="412">Ma carte de test : <tspan fill="#ffc857" font-weight="bold">[CARTE_1]</tspan>.</text>
+<text x="24" y="436">Mon numéro de sécurité sociale fictif : <tspan fill="#ffc857" font-weight="bold">[NIR_1]</tspan>.</text>
+<text x="24" y="460">Vous pouvez aussi appeler le <tspan fill="#ffc857" font-weight="bold">[TELEPHONE_1]</tspan>.</text>
+</g></svg>

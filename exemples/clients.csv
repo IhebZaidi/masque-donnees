@@ -1,0 +1,4 @@
+id;nom;email;telephone;iban
+1;Alice Exemple;alice@example.com;06 39 98 12 34;FR76 3000 6000 0112 3456 7890 189
+2;Bruno Fictif;bruno@example.org;+33 6 39 98 56 78;DE89 3704 0044 0532 0130 00
+3;Alice Exemple;ALICE@example.com;0639981234;FR7630006000011234567890189

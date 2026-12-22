@@ -1,0 +1,5 @@
+Bonjour, je suis Alice.
+Mon e-mail : alice@example.com, mon téléphone : 06 39 98 12 34.
+Ma carte de test : 4111 1111 1111 1111.
+Mon numéro de sécurité sociale fictif : 1 00 01 99 999 999 80.
+Vous pouvez aussi appeler le +33 6 39 98 12 34.
