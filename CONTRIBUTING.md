@@ -26,4 +26,4 @@ python -m pytest
 2. Ajoutez le code et les tests, puis lancez `python -m pytest`.
 3. Ouvrez une pull request qui explique le problème réglé.
 
-La marche à suivre pour un détecteur est décrite dans le [README](README.md#detecteur).
+La marche à suivre pour un détecteur est décrite dans le [README](README.fr.md#detecteur).

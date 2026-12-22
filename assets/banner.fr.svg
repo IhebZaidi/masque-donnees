@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-label="masque-donnees : vos fichiers, sans vos données personnelles">
+<rect width="1200" height="320" rx="20" fill="#123f39"/>
+<g font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif">
+<text x="64" y="142" font-size="60" font-weight="700" fill="#ffffff">Masque-données</text>
+<text x="64" y="196" font-size="27" fill="#cfe5df">Vos fichiers, sans vos données personnelles.</text>
+<text x="64" y="236" font-size="22" fill="#9cc7bd">100 % en local. Aucune dépendance obligatoire.</text>
+</g>
+<rect x="736" y="48" width="400" height="224" rx="14" fill="#fbf8ef"/>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" font-size="20" fill="#29423d">
+<text x="764" y="98">Nom</text><text x="764" y="144">E-mail</text><text x="764" y="190">Tél.</text><text x="764" y="236">IBAN</text>
+<text x="862" y="98">Alice</text>
+</g>
+<g fill="#ffc857"><rect x="856" y="120" width="140" height="34" rx="6"/><rect x="856" y="166" width="180" height="34" rx="6"/><rect x="856" y="212" width="130" height="34" rx="6"/></g>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" font-size="20" font-weight="700" fill="#29330f"><text x="868" y="144">EMAIL_1</text><text x="868" y="190">TELEPHONE_1</text><text x="868" y="236">IBAN_1</text></g>
+</svg>

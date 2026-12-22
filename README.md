@@ -1,31 +1,37 @@
-![masque-donnees : vos fichiers, sans vos données personnelles](assets/banner.svg)
+![Data Masker: your files, without your personal data](assets/banner.svg)
 
-# masque-donnees
+<a href="README.md"><img src="assets/lang/en-on.svg" height="34" alt="English"></a>
+<a href="README.fr.md"><img src="assets/lang/fr.svg" height="34" alt="Français"></a>
+<a href="README.ar.md"><img src="assets/lang/ar.svg" height="34" alt="العربية"></a>
 
-**Remplacez les e-mails, téléphones, IBAN, cartes bancaires et numéros de sécurité sociale d'un fichier par des étiquettes, avant de le partager.** Tout se passe sur votre machine.
+# Data Masker
+
+**Replace the emails, phone numbers, IBANs, payment cards and social security numbers in a file with labels before you share it.** Everything happens on your computer. The command is called `masque-donnees`.
 
 [![Tests](../../actions/workflows/tests.yml/badge.svg)](../../actions/workflows/tests.yml)
-![Python 3.10 ou plus](https://img.shields.io/badge/python-3.10%2B-1f6f63)
-[![Licence MIT](https://img.shields.io/badge/licence-MIT-1f6f63)](LICENSE)
+![Python 3.10 or later](https://img.shields.io/badge/python-3.10%2B-1f6f63)
+[![MIT license](https://img.shields.io/badge/license-MIT-1f6f63)](LICENSE)
 
-![Terminal : l'outil masque un message, puis affiche le résultat](assets/demo.svg)
+![Terminal: the tool masks a message, then shows the result](assets/demo.svg)
 
 > [!WARNING]
-> La détection n'est pas parfaite. Par défaut, les **noms et les adresses postales ne sont pas masqués** : voyez [Masquer des noms](#mots). Relisez toujours le résultat avant de le partager.
+> Detection is not perfect. By default, **names and postal addresses are not masked**: see [Masking names](#mots). Always review the result before sharing it.
 
-## Sommaire
+> [!NOTE]
+> The tool is made for French data: phone numbers, social security numbers and names. Its messages are in French.
 
-**Découvrir :** [Avant / après](#avant-apres) · [À quoi ça sert](#usages)  
-**Utiliser :** [Installation](#installation) · [Première utilisation](#utilisation) · [Masquer des noms](#mots) · [Avec Docker](#docker) · [Options](#options) · [Données détectées](#donnees)  
-**Comprendre :** [Architecture](#architecture) · [Les fonctions](#fonctions) · [Ajouter un détecteur](#detecteur) · [Sécurité et limites](#securite)  
-**Participer :** [Feuille de route](#feuille-de-route) · [Contribuer](#contribuer) · [Licence](#licence)  
-**English:** [English summary](#english)
+## Contents
+
+**Discover:** [Before and after](#avant-apres) · [What it is for](#usages)  
+**Use:** [Installation](#installation) · [First use](#utilisation) · [Masking names](#mots) · [With Docker](#docker) · [Options](#options) · [Detected data](#donnees)  
+**Understand:** [Architecture](#architecture) · [The functions](#fonctions) · [Adding a detector](#detecteur) · [Security and limits](#securite)  
+**Take part:** [Roadmap](#feuille-de-route) · [Contributing](#contribuer) · [License](#licence)
 
 <a id="avant-apres"></a>
 
-## <img src="assets/icons/avant-apres.svg" width="22" height="22" alt=""> Avant / après
+## <img src="assets/icons/avant-apres.svg" width="22" height="22" alt=""> Before and after
 
-Le fichier [`exemples/clients.csv`](exemples/clients.csv), entièrement fictif :
+The file [`exemples/clients.csv`](exemples/clients.csv), which is entirely fictional:
 
 ```text
 id;nom;email;telephone;iban
@@ -34,7 +40,7 @@ id;nom;email;telephone;iban
 3;Alice Exemple;ALICE@example.com;0639981234;FR7630006000011234567890189
 ```
 
-devient :
+becomes:
 
 ```text
 id;nom;email;telephone;iban
@@ -43,58 +49,58 @@ id;nom;email;telephone;iban
 3;Alice Exemple;[EMAIL_1];[TELEPHONE_1];[IBAN_1]
 ```
 
-Les lignes 1 et 3 désignent la même personne : elles reçoivent **les mêmes étiquettes**, même si les données sont écrites différemment. Le fichier reste donc exploitable. Les noms, eux, sont toujours là : [deux options](#mots) permettent de les masquer aussi.
+Rows 1 and 3 are the same person: they get **the same labels**, even though the data is written differently. The file therefore stays usable. The names are still there: [two options](#mots) let you mask them too.
 
 <a id="usages"></a>
 
-## <img src="assets/icons/usages.svg" width="22" height="22" alt=""> À quoi ça sert
+## <img src="assets/icons/usages.svg" width="22" height="22" alt=""> What it is for
 
-- **Interroger une IA** sur un fichier sans lui donner les coordonnées de vos clients.
-- **Envoyer un journal d'erreurs** au support ou à un prestataire.
-- **Préparer un jeu d'essai** à partir d'un export réel, en gardant les liens entre les lignes.
+- **Ask an AI** about a file without giving it your customers' contact details.
+- **Send an error log** to support or to a contractor.
+- **Prepare test data** from a real export while keeping the links between rows.
 
 <a id="installation"></a>
 
 ## <img src="assets/icons/installation.svg" width="22" height="22" alt=""> Installation
 
-Il faut [Python 3.10 ou plus](https://www.python.org/downloads/) et [Git](https://git-scm.com/downloads).
+You need [Python 3.10 or later](https://www.python.org/downloads/) and [Git](https://git-scm.com/downloads).
 
-**1. Récupérer le projet**
+**1. Get the project**
 
 ```bash
 git clone https://github.com/IhebZaidi/masque-donnees.git
 cd masque-donnees
 ```
 
-**2. Créer un environnement virtuel et l'activer**
+**2. Create and activate a virtual environment**
 
-macOS et Linux :
+macOS and Linux:
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 ```
 
-Windows (PowerShell) :
+Windows (PowerShell):
 
 ```powershell
 py -m venv .venv
 .venv\Scripts\Activate.ps1
 ```
 
-**3. Installer l'outil**
+**3. Install the tool**
 
 ```bash
 python -m pip install .
 ```
 
-L'installation télécharge l'outil de construction `setuptools`. Ensuite, `masque-donnees` n'utilise jamais le réseau.
+Installation downloads the build tool `setuptools`. After that, `masque-donnees` never uses the network.
 
 <a id="utilisation"></a>
 
-## <img src="assets/icons/utilisation.svg" width="22" height="22" alt=""> Première utilisation
+## <img src="assets/icons/utilisation.svg" width="22" height="22" alt=""> First use
 
-**Étape 1 : compter, sans rien créer**
+**Step 1: count, without creating anything**
 
 ```console
 $ masque-donnees exemples/message.txt --dry-run
@@ -108,7 +114,7 @@ Données trouvées :
 Simulation : aucun fichier créé.
 ```
 
-**Étape 2 : créer la version masquée**
+**Step 2: create the masked version**
 
 ```console
 $ masque-donnees exemples/message.txt
@@ -123,7 +129,7 @@ Fichier créé : exemples/message.masque.txt
 Relisez-le avant de le partager : la détection n'est pas parfaite.
 ```
 
-**Étape 3 : relire le résultat**
+**Step 3: review the result**
 
 ```text
 Bonjour, je suis Alice.
@@ -133,26 +139,26 @@ Mon numéro de sécurité sociale fictif : [NIR_1].
 Vous pouvez aussi appeler le [TELEPHONE_1].
 ```
 
-Le prénom « Alice » est resté. La section suivante montre comment le masquer.
+The first name "Alice" is still there. The next section shows how to mask it.
 
 <a id="mots"></a>
 
-## <img src="assets/icons/mots.svg" width="22" height="22" alt=""> Masquer des noms
+## <img src="assets/icons/mots.svg" width="22" height="22" alt=""> Masking names
 
-Deux méthodes, que vous pouvez combiner :
+There are two methods, and you can combine them:
 
 | | `--words LISTE` | `--noms` |
 |---|---|---|
-| Principe | Vous donnez les mots à masquer | Un modèle d'IA local cherche les noms de personnes |
-| Installation | Rien à ajouter | spaCy et un modèle français |
-| Fiabilité | Masque tout ce que vous listez | Rate des noms et peut se tromper |
-| À choisir si | Vous connaissez les noms | Vous ne les connaissez pas à l'avance |
+| How it works | You provide the words to mask | A local AI model looks for people's names |
+| Installation | Nothing to add | spaCy and a French model |
+| Reliability | Masks everything you list | Misses some names and can be wrong |
+| Choose it if | You know the names | You don't know them in advance |
 
-### Avec votre liste : `--words`
+### With your own list: `--words`
 
-Elle peut contenir des personnes, des entreprises, des projets, des villes…
+It can contain people, companies, projects, cities and so on.
 
-**1.** Créez un fichier `mes-mots.txt`, encodé en UTF-8, avec un mot ou une expression par ligne. Exemple avec [`exemples/mots.txt`](exemples/mots.txt) :
+**1.** Create a file called `mes-mots.txt`, encoded in UTF-8, with one word or phrase per line. Example with [`exemples/mots.txt`](exemples/mots.txt):
 
 ```text
 # Un mot ou une expression par ligne. Les majuscules et les accents
@@ -162,7 +168,7 @@ Alice
 Bruno Fictif
 ```
 
-**2.** Ajoutez l'option `--words` :
+**2.** Add the `--words` option:
 
 ```console
 $ masque-donnees exemples/clients.csv --words exemples/mots.txt
@@ -178,7 +184,7 @@ Fichier créé : exemples/clients.masque.csv
 Relisez-le avant de le partager : la détection n'est pas parfaite.
 ```
 
-**3.** Les noms ont disparu :
+**3.** The names are gone:
 
 ```text
 id;nom;email;telephone;iban
@@ -187,24 +193,24 @@ id;nom;email;telephone;iban
 3;[MOT_1];[EMAIL_1];[TELEPHONE_1];[IBAN_1]
 ```
 
-- Les majuscules, les accents et les traits d'union ne comptent pas : `Jean-Éric` masque aussi `jean eric`.
-- Seuls les mots entiers sont masqués : `Alice` ne touche pas à `Malice`.
-- Les fautes de frappe, les pluriels et les surnoms ne sont pas reconnus : ajoutez-les à la liste.
-- Avec `--only`, la liste s'ajoute aux types choisis.
+- Capital letters, accents and hyphens don't matter: `Jean-Éric` also masks `jean eric`.
+- Only whole words are masked: `Alice` does not affect `Malice`.
+- Typos, plurals and nicknames are not recognized: add them to the list.
+- With `--only`, the list is added to the types you choose.
 
 > [!IMPORTANT]
-> Votre liste contient des données personnelles. Ne la partagez pas avec le fichier masqué. Dans ce projet, Git ignore `mes-mots.txt`.
+> Your list contains personal data. Don't share it with the masked file. In this project, Git ignores `mes-mots.txt`.
 
-### Automatiquement : `--noms`
+### Automatically: `--noms`
 
-**1.** Installez spaCy et son modèle français, une seule fois, depuis le dossier du projet :
+**1.** Install spaCy and its French model once, from the project folder:
 
 ```bash
 python -m pip install ".[noms]"
 python -m spacy download fr_core_news_md
 ```
 
-**2.** Ajoutez l'option `--noms`. Exemple avec [`exemples/courrier.txt`](exemples/courrier.txt) :
+**2.** Add the `--noms` option. Example with [`exemples/courrier.txt`](exemples/courrier.txt):
 
 ```console
 $ masque-donnees exemples/courrier.txt --noms
@@ -220,7 +226,7 @@ Fichier créé : exemples/courrier.masque.txt
 Relisez-le avant de le partager : la détection n'est pas parfaite.
 ```
 
-**3.** Relisez le résultat :
+**3.** Review the result:
 
 ```text
 Bonjour Mme [NOM_1],
@@ -233,57 +239,57 @@ Cordialement,
 [NOM_4]
 ```
 
-- Un nom reconnu une fois est masqué partout dans le fichier : ici, `DUPONT` l'est aussi.
-- Seules les personnes sont cherchées. Les villes et les entreprises restent : ajoutez-les avec `--words`.
-- Le modèle tourne sur votre machine. Internet sert seulement à l'installer.
+- A name recognized once is masked everywhere in the file: here, `DUPONT` is masked too.
+- Only people are looked for. Cities and companies stay: add them with `--words`.
+- The model runs on your computer. The internet is only needed to install it.
 
 > [!WARNING]
-> `--noms` ne trouve pas tout. Il rate souvent les prénoms seuls, les noms en minuscules et certains noms de famille isolés. Dans [`exemples/message.txt`](exemples/message.txt), par exemple, il ne voit pas « Alice ». Pour les noms que vous connaissez, ajoutez `--words` : `masque-donnees fichier.txt --noms --words mes-mots.txt`.
+> `--noms` does not find everything. It often misses first names on their own, names in lowercase and some isolated surnames. In [`exemples/message.txt`](exemples/message.txt), for example, it does not see "Alice". For names you know, add `--words`: `masque-donnees fichier.txt --noms --words mes-mots.txt`.
 
 <a id="docker"></a>
 
-## <img src="assets/icons/docker.svg" width="22" height="22" alt=""> Avec Docker
+## <img src="assets/icons/docker.svg" width="22" height="22" alt=""> With Docker
 
-Pour utiliser l'outil sans installer Python. Depuis le dossier du projet, construisez l'image une seule fois :
+Use the tool without installing Python. From the project folder, build the image once:
 
 ```bash
 docker build -t masque-donnees .
 ```
 
-Placez-vous ensuite dans le dossier qui contient vos fichiers. Sous Windows (PowerShell) et macOS :
+Then go to the folder that contains your files. On Windows (PowerShell) and macOS:
 
 ```bash
 docker run --rm --network none -v "${PWD}:/data" masque-donnees exemples/message.txt
 ```
 
-Sous Linux, ajoutez votre identifiant pour que le fichier créé vous appartienne :
+On Linux, add your user ID so that you own the new file:
 
 ```bash
 docker run --rm --network none --user "$(id -u):$(id -g)" -v "${PWD}:/data" masque-donnees exemples/message.txt
 ```
 
-- `--network none` coupe le réseau du conteneur : vos données ne peuvent pas en sortir par Internet.
-- `-v "${PWD}:/data"` donne accès au dossier courant, et à lui seul. Utilisez des chemins relatifs à ce dossier.
-- L'image reste légère : elle ne contient pas spaCy, donc `--noms` n'y est pas disponible. `--words` fonctionne.
-- Le conteneur ne tourne pas en administrateur et disparaît après usage. Le fichier masqué reste dans votre dossier.
+- `--network none` cuts the container's network: your data cannot leave it over the internet.
+- `-v "${PWD}:/data"` gives access to the current folder and nothing else. Use paths relative to that folder.
+- The image stays small: it does not contain spaCy, so `--noms` is not available in it. `--words` works.
+- The container does not run as administrator and disappears after use. The masked file stays in your folder.
 
 <a id="options"></a>
 
 ## <img src="assets/icons/options.svg" width="22" height="22" alt=""> Options
 
-| Option | Effet |
+| Option | Effect |
 |---|---|
-| `-o SORTIE`, `--output SORTIE` | Choisit le fichier à créer. Par défaut : `nom.masque.ext`, à côté de l'original. |
-| `--dry-run` | Compte les données sans créer de fichier. |
-| `--only TYPES` | Masque seulement certains types, par exemple `--only email,iban`. |
-| `--words LISTE` | Masque aussi les mots d'une liste, un par ligne. |
-| `--noms` | Cherche aussi les noms de personnes. Demande spaCy. |
-| `--force` | Remplace le fichier de sortie s'il existe déjà. |
-| `--version` | Affiche la version. |
-| `-h`, `--help` | Affiche l'aide. |
+| `-o SORTIE`, `--output SORTIE` | Chooses the file to create. Default: `nom.masque.ext`, next to the original. |
+| `--dry-run` | Counts the data without creating a file. |
+| `--only TYPES` | Masks only some types, for example `--only email,iban`. |
+| `--words LISTE` | Also masks the words in a list, one per line. |
+| `--noms` | Also looks for people's names. Requires spaCy. |
+| `--force` | Replaces the output file if it already exists. |
+| `--version` | Shows the version. |
+| `-h`, `--help` | Shows the help. |
 
 <details>
-<summary>Sortie complète de <code>masque-donnees --help</code></summary>
+<summary>Full output of <code>masque-donnees --help</code> (in French)</summary>
 
 ```text
 Utilisation : masque-donnees FICHIER [options]
@@ -308,40 +314,40 @@ Options:
 
 </details>
 
-Formats acceptés : `.txt`, `.md`, `.log` et `.csv`, encodés en UTF-8.
+Accepted formats: `.txt`, `.md`, `.log` and `.csv`, encoded in UTF-8.
 
 <a id="donnees"></a>
 
-## <img src="assets/icons/donnees.svg" width="22" height="22" alt=""> Données détectées
+## <img src="assets/icons/donnees.svg" width="22" height="22" alt=""> Detected data
 
-| Type | Exemple fictif | Étiquette | Vérification |
+| Type | Fictional example | Label | Check |
 |---|---|---|---|
-| `email` | `alice@example.com` | `[EMAIL_1]` | Forme de l'adresse |
-| `iban` | `FR76 3000 6000 0112 3456 7890 189` | `[IBAN_1]` | Longueur selon le pays et modulo 97 |
-| `nir` | `1 00 01 99 999 999 80` | `[NIR_1]` | Clé de contrôle, Corse incluse |
-| `carte` | `4111 1111 1111 1111` | `[CARTE_1]` | Algorithme de Luhn |
-| `telephone` | `06 39 98 12 34`, `+33 6 39 98 12 34` | `[TELEPHONE_1]` | Format français |
-| `mot` | `Alice Exemple` | `[MOT_1]` | Présent dans votre liste `--words` |
-| `nom` | `Jean-Pierre Martin` | `[NOM_1]` | Deviné par un modèle, avec `--noms` |
+| `email` | `alice@example.com` | `[EMAIL_1]` | Shape of the address |
+| `iban` | `FR76 3000 6000 0112 3456 7890 189` | `[IBAN_1]` | Length for the country and modulo 97 |
+| `nir` (French social security number) | `1 00 01 99 999 999 80` | `[NIR_1]` | Check key, Corsica included |
+| `carte` (payment card) | `4111 1111 1111 1111` | `[CARTE_1]` | Luhn algorithm |
+| `telephone` | `06 39 98 12 34`, `+33 6 39 98 12 34` | `[TELEPHONE_1]` | French format |
+| `mot` (word) | `Alice Exemple` | `[MOT_1]` | Found in your `--words` list |
+| `nom` (name) | `Jean-Pierre Martin` | `[NOM_1]` | Guessed by a model, with `--noms` |
 
 <a id="architecture"></a>
 
 ## <img src="assets/icons/architecture.svg" width="22" height="22" alt=""> Architecture
 
-L'outil est fait de trois fichiers principaux, avec un rôle chacun : `cli.py` parle avec vous, `detectors.py` cherche, `masker.py` remplace. Un quatrième, `names.py`, ne sert qu'avec l'option `--noms`.
+The tool has three main files, each with one role: `cli.py` talks to you, `detectors.py` searches, `masker.py` replaces. A fourth, `names.py`, is only used with the `--noms` option.
 
 ```mermaid
 flowchart TD
-    A["Fichier original"] --> E1["1. Lire la commande<br/>cli.py"]
-    E1 --> E2["2. Ouvrir le fichier<br/>cli.py"]
-    E2 --> E3["3. Chercher et vérifier<br/>detectors.py"]
-    E3 --> E4["4. Neutraliser<br/>masker.py"]
-    E4 -->|détecteur suivant| E3
-    E4 -->|tous terminés| E5["5. Poser les étiquettes<br/>masker.py"]
-    E5 --> F{"--dry-run ?"}
-    F -->|Oui| G["Nombre de détections"]
-    F -->|Non| E6["6. Écrire le résultat<br/>cli.py"]
-    E6 --> H["Nouveau fichier masqué<br/>et nombre de détections"]
+    A["Original file"] --> E1["1. Read the command<br/>cli.py"]
+    E1 --> E2["2. Open the file<br/>cli.py"]
+    E2 --> E3["3. Search and check<br/>detectors.py"]
+    E3 --> E4["4. Hide<br/>masker.py"]
+    E4 -->|next detector| E3
+    E4 -->|all done| E5["5. Apply the labels<br/>masker.py"]
+    E5 --> F{"--dry-run?"}
+    F -->|Yes| G["Number of detections"]
+    F -->|No| E6["6. Write the result<br/>cli.py"]
+    E6 --> H["New masked file<br/>and number of detections"]
 
     classDef etape fill:#123f39,stroke:#1f9e89,color:#ffffff
     classDef fichier fill:#ffc857,stroke:#b98512,color:#29330f
@@ -349,120 +355,120 @@ flowchart TD
     class A,G,H fichier
 ```
 
-### Étape par étape
+### Step by step
 
-Suivons cette phrase, avec une liste `--words` qui contient `Alice` :
+Let's follow this sentence, with a `--words` list that contains `Alice`:
 
 ```text
 Alice : 06 39 98 12 34 ou +33 6 39 98 12 34
 ```
 
-**1. Lire la commande.** L'outil regarde quel fichier traiter et quelles options vous avez choisies. Une option inconnue l'arrête tout de suite.
+**1. Read the command.** The tool checks which file to process and which options you chose. An unknown option stops it right away.
 
-**2. Ouvrir le fichier.** Il vérifie que le fichier existe, que son format est accepté et qu'il est en UTF-8. L'original est seulement lu.
+**2. Open the file.** It checks that the file exists, that its format is accepted and that it is in UTF-8. The original is only read.
 
-**3. Chercher et vérifier.** Chaque détecteur parcourt le texte, dans cet ordre : e-mails, IBAN, NIR, cartes, téléphones, puis votre liste (`--words`) et les noms (`--noms`). Quand le format contient une clé de contrôle, un calcul confirme le numéro. Ici, le détecteur de téléphones renvoie la position de chaque numéro et une **clé** commune :
+**3. Search and check.** Each detector goes through the text in this order: emails, IBANs, social security numbers, cards, phone numbers, then your list (`--words`) and names (`--noms`). When the format has a check key, a calculation confirms the number. Here, the phone detector returns the position of each number and a shared **key**:
 
-| Texte trouvé | Position | Clé |
+| Text found | Position | Key |
 |---|---|---|
-| `06 39 98 12 34` | 8 à 22 | `639981234` |
-| `+33 6 39 98 12 34` | 26 à 43 | `639981234` |
+| `06 39 98 12 34` | 8 to 22 | `639981234` |
+| `+33 6 39 98 12 34` | 26 to 43 | `639981234` |
 
-**4. Neutraliser.** Après chaque détecteur, les passages trouvés sont cachés aux suivants. Un numéro contenu dans une adresse e-mail ou dans un IBAN n'est donc jamais pris pour un téléphone.
+**4. Hide.** After each detector, the parts it found are hidden from the next ones. A number inside an email address or an IBAN is therefore never mistaken for a phone number.
 
-**5. Poser les étiquettes.** Même clé, même étiquette. Les deux écritures du numéro deviennent donc toutes les deux `[TELEPHONE_1]` :
+**5. Apply the labels.** Same key, same label. Both ways of writing the number therefore become `[TELEPHONE_1]`:
 
 ```text
 [MOT_1] : [TELEPHONE_1] ou [TELEPHONE_1]
 ```
 
-**6. Écrire le résultat.** L'outil crée un nouveau fichier et affiche le nombre de détections, jamais les données. Avec `--dry-run`, il affiche seulement le nombre.
+**6. Write the result.** The tool creates a new file and shows how many items it found, never the data itself. With `--dry-run`, it only shows the count.
 
-### Organisation des fichiers
+### File organization
 
 ```text
 masque-donnees/
 ├── src/masque_donnees/
 │   ├── __init__.py      version
-│   ├── __main__.py      permet « python -m masque_donnees »
-│   ├── cli.py           options, lecture, écriture, messages
-│   ├── detectors.py     recherche et vérification des données
-│   ├── masker.py        étiquettes stables et remplacement
-│   └── names.py         détection facultative des noms
-├── tests/               tests automatisés
-├── exemples/            fichiers fictifs
-├── assets/              images de ce README
-├── .github/workflows/   lancement des tests sur GitHub
-├── CONTRIBUTING.md      guide de contribution
-├── Dockerfile           image Docker
-├── LICENSE              licence MIT
-└── pyproject.toml       installation et configuration
+│   ├── __main__.py      allows "python -m masque_donnees"
+│   ├── cli.py           options, reading, writing, messages
+│   ├── detectors.py     search for and check data
+│   ├── masker.py        stable labels and replacement
+│   └── names.py         optional name detection
+├── tests/               automated tests
+├── exemples/            fictional files
+├── assets/              images for this README
+├── .github/workflows/   runs the tests on GitHub
+├── CONTRIBUTING.md      contribution guide
+├── Dockerfile           Docker image
+├── LICENSE              MIT license
+└── pyproject.toml       installation and settings
 ```
 
 <a id="fonctions"></a>
 
-## <img src="assets/icons/fonctions.svg" width="22" height="22" alt=""> Les fonctions expliquées simplement
+## <img src="assets/icons/fonctions.svg" width="22" height="22" alt=""> The functions in plain words
 
-### `cli.py` : parler avec l'utilisateur
+### `cli.py`: talk to the user
 
-| Fonction | Ce qu'elle fait |
+| Function | What it does |
 |---|---|
-| `main` | Chef d'orchestre : appelle les autres fonctions dans l'ordre et affiche le résumé |
-| `creer_analyseur` | Définit les options et le texte de l'aide |
-| `types_demandes` | Vérifie les types donnés à `--only` |
-| `lire` | Contrôle puis ouvre le fichier à masquer |
-| `lire_mots` | Lit la liste donnée à `--words` |
-| `ecrire` | Crée le nouveau fichier, sans jamais toucher à l'original |
+| `main` | The conductor: calls the other functions in order and shows the summary |
+| `creer_analyseur` | Defines the options and the help text |
+| `types_demandes` | Checks the types given to `--only` |
+| `lire` | Checks, then opens the file to mask |
+| `lire_mots` | Reads the list given to `--words` |
+| `ecrire` | Creates the new file without ever touching the original |
 
-### `detectors.py` : chercher et vérifier
+### `detectors.py`: search and check
 
-| Fonction | Ce qu'elle fait | Exemple |
+| Function | What it does | Example |
 |---|---|---|
-| `chercher_emails` | Cherche la forme `nom@domaine.extension` | `alice@example.com` |
-| `chercher_ibans` | Cherche un code pays suivi du bon nombre de caractères | `FR76 3000…` |
-| `chercher_nirs` | Cherche 15 caractères : sexe, année, mois, lieu, ordre, clé | `1 00 01 99…` |
-| `chercher_cartes` | Cherche une suite de 13 à 19 chiffres | `4111 1111…` |
-| `chercher_telephones` | Cherche un numéro français, en `0…` ou `+33…` | `06 39 98 12 34` |
-| `detecteur_de_mots` | Fabrique un détecteur à partir de votre liste | `Alice` |
-| `compacter` | Retire espaces et tirets pour comparer deux numéros | `06 39…` → `0639…` |
-| `simplifier` | Retire majuscules et accents pour comparer deux mots | `Élodie` → `elodie` |
+| `chercher_emails` | Looks for the shape `name@domain.extension` | `alice@example.com` |
+| `chercher_ibans` | Looks for a country code followed by the right number of characters | `FR76 3000…` |
+| `chercher_nirs` | Looks for 15 characters: sex, year, month, place, order, key | `1 00 01 99…` |
+| `chercher_cartes` | Looks for a series of 13 to 19 digits | `4111 1111…` |
+| `chercher_telephones` | Looks for a French number, as `0…` or `+33…` | `06 39 98 12 34` |
+| `detecteur_de_mots` | Builds a detector from your list | `Alice` |
+| `compacter` | Removes spaces and hyphens to compare two numbers | `06 39…` → `0639…` |
+| `simplifier` | Removes capitals and accents to compare two words | `Élodie` → `elodie` |
 
-Trois fonctions servent de contrôle, pour éviter de masquer n'importe quel nombre :
+Three functions act as checks, to avoid masking just any number:
 
-| Fonction | Le calcul, en une phrase |
+| Function | The calculation in one sentence |
 |---|---|
-| `iban_valide` | On déplace les 4 premiers caractères à la fin, on change les lettres en nombres, puis on divise par 97 : le reste doit être 1 |
-| `luhn_valide` | En partant de la droite, on double un chiffre sur deux (en retirant 9 si le résultat dépasse 9), puis on additionne tout : le total doit être un multiple de 10 |
-| `nir_valide` | On divise les 13 premiers chiffres par 97 : la clé doit être égale à 97 moins le reste |
+| `iban_valide` | Move the first 4 characters to the end, turn letters into numbers, then divide by 97: the remainder must be 1 |
+| `luhn_valide` | From the right, double every second digit (subtracting 9 if the result is above 9), then add everything up: the total must be a multiple of 10 |
+| `nir_valide` | Divide the first 13 digits by 97: the key must equal 97 minus the remainder |
 
-### `masker.py` : remplacer
+### `masker.py`: replace
 
-| Fonction | Ce qu'elle fait |
+| Function | What it does |
 |---|---|
-| `masquer` | Lance les détecteurs, puis remplace chaque donnée par son étiquette |
-| `_effacer` | Cache un passage déjà trouvé aux détecteurs suivants |
-| `_premier_numero_libre` | Évite de réutiliser une étiquette déjà présente dans le texte |
+| `masquer` | Runs the detectors, then replaces each item with its label |
+| `_effacer` | Hides a part already found from the next detectors |
+| `_premier_numero_libre` | Avoids reusing a label already present in the text |
 
-### `names.py` : deviner les noms, avec `--noms`
+### `names.py`: guess names, with `--noms`
 
-| Fonction | Ce qu'elle fait |
+| Function | What it does |
 |---|---|
-| `charger_modele` | Charge spaCy et son modèle français |
-| `detecteur_de_noms` | Découpe le texte en lignes et en cellules, les fait lire au modèle, puis cherche partout les noms reconnus |
-| `nettoyer` | Retire « Mme » ou « M. » et écarte ce qui n'est pas un nom |
+| `charger_modele` | Loads spaCy and its French model |
+| `detecteur_de_noms` | Splits the text into lines and cells, has the model read them, then looks everywhere for the names it recognized |
+| `nettoyer` | Removes "Mme" or "M." and drops anything that is not a name |
 
-### Les bibliothèques utilisées
+### Libraries used
 
-| Bibliothèque | Rôle | Fournie avec Python |
+| Library | Role | Included with Python |
 |---|---|---|
-| `re` | Chercher les données d'après leur forme | Oui |
-| `argparse` | Lire les options | Oui |
-| `pathlib` | Lire et créer les fichiers | Oui |
-| `unicodedata` | Ignorer les accents | Oui |
-| `spaCy` | Reconnaître les noms, avec `--noms` | Non, facultative |
-| `pytest` | Lancer les tests | Non, pour le développement |
+| `re` | Find data by its shape | Yes |
+| `argparse` | Read the options | Yes |
+| `pathlib` | Read and create files | Yes |
+| `unicodedata` | Ignore accents | Yes |
+| `spaCy` | Recognize names, with `--noms` | No, optional |
+| `pytest` | Run the tests | No, for development |
 
-### L'utiliser dans votre code Python
+### Use it in your own Python code
 
 ```python
 from masque_donnees.masker import masquer
@@ -474,11 +480,11 @@ print(comptes["email"])  # 1
 
 <a id="detecteur"></a>
 
-## <img src="assets/icons/detecteur.svg" width="22" height="22" alt=""> Ajouter un détecteur
+## <img src="assets/icons/detecteur.svg" width="22" height="22" alt=""> Adding a detector
 
-Exemple avec les plaques d'immatriculation françaises (`AB-123-CD`).
+Example with French license plates (`AB-123-CD`).
 
-**1.** Dans `src/masque_donnees/detectors.py`, avant `DETECTEURS`, écrivez la recherche :
+**1.** In `src/masque_donnees/detectors.py`, before `DETECTEURS`, write the search:
 
 ```python
 PLAQUE = re.compile(r"(?<![0-9A-Za-z])[A-Z]{2}-[0-9]{3}-[A-Z]{2}(?![0-9A-Za-z])")
@@ -489,69 +495,56 @@ def chercher_plaques(texte: str) -> Iterator[Trouvaille]:
         yield m.start(), m.end(), m.group()
 ```
 
-**2.** Ajoutez une ligne à la fin de `DETECTEURS` :
+**2.** Add a line at the end of `DETECTEURS`:
 
 ```python
     Detecteur("plaque", "PLAQUE", chercher_plaques),
 ```
 
-**3.** Dans `tests/test_detectors.py`, ajoutez `("plaque", "AB-123-CD")` aux valeurs valides et `"AB-1234-CD"` aux faux positifs, puis lancez `python -m pytest`.
+**3.** In `tests/test_detectors.py`, add `("plaque", "AB-123-CD")` to the valid values and `"AB-1234-CD"` to the false positives, then run `python -m pytest`.
 
-L'option `--only plaque` et l'aide se mettent à jour toutes seules.
+The `--only plaque` option and the help update themselves.
 
 <a id="securite"></a>
 
-## <img src="assets/icons/securite.svg" width="22" height="22" alt=""> Sécurité et limites
+## <img src="assets/icons/securite.svg" width="22" height="22" alt=""> Security and limits
 
-**Ce que l'outil garantit**
+**What the tool guarantees**
 
-- Il n'effectue aucun accès réseau, même avec `--noms`.
-- Il n'a aucune dépendance obligatoire.
-- Il refuse d'écrire sur le fichier original, même avec `--force`.
-- Il n'affiche jamais les données trouvées, seulement leur nombre.
-- Il n'enregistre aucune table de correspondance entre étiquettes et données.
+- It makes no network access, even with `--noms`.
+- It has no required dependencies.
+- It refuses to write over the original file, even with `--force`.
+- It never shows the data it finds, only how many items.
+- It saves no table linking labels to data.
 
-**Ce qu'il ne fait pas**
+**What it does not do**
 
-- Il ne détecte ni les adresses postales, ni les dates de naissance.
-- Sans option, il ne masque pas les noms. `--noms` en trouve une partie, `--words` masque seulement ce que vous listez.
-- Il ne comprend pas le sens du texte. Seule l'option `--noms` utilise un modèle d'IA, en local.
-- Il ne reconnaît que les téléphones au format français métropolitain (`0…` ou `+33`).
-- Il manque les numéros abîmés par un tableur, par exemple sans le `0` initial.
-- Il manque les numéros coupés par un retour à la ligne et ceux dont la clé est fausse ou absente.
-- Il peut masquer à tort un numéro qui ressemble à une donnée personnelle.
+- It does not detect postal addresses or dates of birth.
+- Without an option, it does not mask names. `--noms` finds some of them, and `--words` masks only what you list.
+- It does not understand the meaning of the text. Only `--noms` uses an AI model, locally.
+- It only recognizes phone numbers in the mainland French format (`0…` or `+33`).
+- It misses numbers damaged by a spreadsheet, for example without the leading `0`.
+- It misses numbers split by a line break and those whose key is wrong or missing.
+- It can wrongly mask a number that looks like personal data.
 
-Le nom du fichier n'est pas modifié. Un fichier masqué peut encore permettre d'identifier quelqu'un par recoupement : au sens du RGPD, il ne faut pas le considérer automatiquement comme anonyme.
+The file name is not changed. A masked file can still make it possible to identify someone by cross-referencing: under the GDPR, don't automatically treat it as anonymous.
 
 <a id="feuille-de-route"></a>
 
-## <img src="assets/icons/feuille-de-route.svg" width="22" height="22" alt=""> Feuille de route
+## <img src="assets/icons/feuille-de-route.svg" width="22" height="22" alt=""> Roadmap
 
-- [ ] Téléphones d'autres pays
-- [ ] Numéros SIREN et SIRET
-- [ ] Fichiers JSON
+- [ ] Phone numbers from other countries
+- [ ] SIREN and SIRET numbers (French company IDs)
+- [ ] JSON files
 
 <a id="contribuer"></a>
 
-## <img src="assets/icons/contribuer.svg" width="22" height="22" alt=""> Contribuer
+## <img src="assets/icons/contribuer.svg" width="22" height="22" alt=""> Contributing
 
-Les contributions sont bienvenues : lisez [CONTRIBUTING.md](CONTRIBUTING.md). Ne mettez jamais de vraie donnée personnelle dans un ticket ou une pull request.
-
-<a id="english"></a>
-
-## <img src="assets/icons/english.svg" width="22" height="22" alt=""> English summary
-
-`masque-donnees` is a command-line tool that replaces personal data in `.txt`, `.md`, `.log` and `.csv` files with stable placeholders such as `[EMAIL_1]`. It detects emails, IBANs, payment cards, French phone numbers and French social security numbers. It runs entirely offline, never edits the original file and has no required dependencies.
-
-Names are not masked by default: list them in a text file with `--words`, or use `--noms` to find French person names with a local spaCy model (optional install, imperfect). Postal addresses are **not** detected. Always review the output before sharing it.
-
-```bash
-python -m pip install .
-masque-donnees exemples/clients.csv
-```
+Contributions are welcome: read [CONTRIBUTING.md](CONTRIBUTING.md) (in French). Never put real personal data in an issue or a pull request.
 
 <a id="licence"></a>
 
-## <img src="assets/icons/licence.svg" width="22" height="22" alt=""> Licence
+## <img src="assets/icons/licence.svg" width="22" height="22" alt=""> License
 
-Distribué sous [licence MIT](LICENSE).
+Released under the [MIT license](LICENSE).
