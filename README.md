@@ -15,21 +15,15 @@
 
 ## Sommaire
 
-- [Avant / après](#-avant--après)
-- [À quoi ça sert](#-à-quoi-ça-sert)
-- [Installation](#-installation)
-- [Première utilisation](#-première-utilisation)
-- [Avec Docker](#-avec-docker)
-- [Options](#-options)
-- [Données détectées](#-données-détectées)
-- [Architecture](#-architecture)
-- [Ajouter un détecteur](#-ajouter-un-détecteur)
-- [Sécurité et limites](#-sécurité-et-limites)
-- [Feuille de route](#-feuille-de-route)
-- [Contribuer](#-contribuer)
-- [English summary](#-english-summary)
+**Découvrir :** [Avant / après](#avant-apres) · [À quoi ça sert](#usages)  
+**Utiliser :** [Installation](#installation) · [Première utilisation](#utilisation) · [Avec Docker](#docker) · [Options](#options) · [Données détectées](#donnees)  
+**Comprendre :** [Architecture](#architecture) · [Ajouter un détecteur](#detecteur) · [Sécurité et limites](#securite)  
+**Participer :** [Feuille de route](#feuille-de-route) · [Contribuer](#contribuer) · [Licence](#licence)  
+**English:** [English summary](#english)
 
-## 🔎 Avant / après
+<a id="avant-apres"></a>
+
+## <img src="assets/icons/avant-apres.svg" width="22" height="22" alt=""> Avant / après
 
 Le fichier [`exemples/clients.csv`](exemples/clients.csv), entièrement fictif :
 
@@ -51,13 +45,17 @@ id;nom;email;telephone;iban
 
 Les lignes 1 et 3 désignent la même personne : elles reçoivent **les mêmes étiquettes**, même si les données sont écrites différemment. Le fichier reste donc exploitable. Les noms, eux, sont toujours là : c'est une limite connue.
 
-## 💡 À quoi ça sert
+<a id="usages"></a>
+
+## <img src="assets/icons/usages.svg" width="22" height="22" alt=""> À quoi ça sert
 
 - **Interroger une IA** sur un fichier sans lui donner les coordonnées de vos clients.
 - **Envoyer un journal d'erreurs** au support ou à un prestataire.
 - **Préparer un jeu d'essai** à partir d'un export réel, en gardant les liens entre les lignes.
 
-## 📦 Installation
+<a id="installation"></a>
+
+## <img src="assets/icons/installation.svg" width="22" height="22" alt=""> Installation
 
 Il faut [Python 3.10 ou plus](https://www.python.org/downloads/) et [Git](https://git-scm.com/downloads).
 
@@ -92,7 +90,9 @@ python -m pip install .
 
 L'installation télécharge l'outil de construction `setuptools`. Ensuite, `masque-donnees` n'utilise jamais le réseau.
 
-## 🚀 Première utilisation
+<a id="utilisation"></a>
+
+## <img src="assets/icons/utilisation.svg" width="22" height="22" alt=""> Première utilisation
 
 **Étape 1 : compter, sans rien créer**
 
@@ -135,7 +135,9 @@ Vous pouvez aussi appeler le [TELEPHONE_1].
 
 Le prénom « Alice » est resté : à vous de le retirer si nécessaire.
 
-## 🐳 Avec Docker
+<a id="docker"></a>
+
+## <img src="assets/icons/docker.svg" width="22" height="22" alt=""> Avec Docker
 
 Pour utiliser l'outil sans installer Python. Depuis le dossier du projet, construisez l'image une seule fois :
 
@@ -159,7 +161,9 @@ docker run --rm --network none --user "$(id -u):$(id -g)" -v "${PWD}:/data" masq
 - `-v "${PWD}:/data"` donne accès au dossier courant, et à lui seul. Utilisez des chemins relatifs à ce dossier.
 - Le conteneur ne tourne pas en administrateur et disparaît après usage. Le fichier masqué reste dans votre dossier.
 
-## 🎛 Options
+<a id="options"></a>
+
+## <img src="assets/icons/options.svg" width="22" height="22" alt=""> Options
 
 | Option | Effet |
 |---|---|
@@ -195,7 +199,9 @@ Options:
 
 Formats acceptés : `.txt`, `.md`, `.log` et `.csv`, encodés en UTF-8.
 
-## 🧾 Données détectées
+<a id="donnees"></a>
+
+## <img src="assets/icons/donnees.svg" width="22" height="22" alt=""> Données détectées
 
 | Type | Exemple fictif | Étiquette | Vérification |
 |---|---|---|---|
@@ -205,7 +211,9 @@ Formats acceptés : `.txt`, `.md`, `.log` et `.csv`, encodés en UTF-8.
 | `carte` | `4111 1111 1111 1111` | `[CARTE_1]` | Algorithme de Luhn |
 | `telephone` | `06 39 98 12 34`, `+33 6 39 98 12 34` | `[TELEPHONE_1]` | Format français |
 
-## 🏗 Architecture
+<a id="architecture"></a>
+
+## <img src="assets/icons/architecture.svg" width="22" height="22" alt=""> Architecture
 
 ```mermaid
 flowchart TD
@@ -216,6 +224,11 @@ flowchart TD
     E --> F{"--dry-run ?"}
     F -->|Oui| G["Nombre de détections"]
     F -->|Non| H["Nouveau fichier masqué<br/>et nombre de détections"]
+
+    classDef etape fill:#123f39,stroke:#1f9e89,color:#ffffff
+    classDef fichier fill:#ffc857,stroke:#b98512,color:#29330f
+    class B,C,D,E,F etape
+    class A,G,H fichier
 ```
 
 **Pourquoi cet ordre ?** Le premier détecteur qui reconnaît un passage le garde. Un numéro contenu dans une adresse e-mail ou dans un IBAN n'est donc jamais pris pour un téléphone.
@@ -238,7 +251,9 @@ masque-donnees/
 └── pyproject.toml       installation et configuration
 ```
 
-## 🧩 Ajouter un détecteur
+<a id="detecteur"></a>
+
+## <img src="assets/icons/detecteur.svg" width="22" height="22" alt=""> Ajouter un détecteur
 
 Exemple avec les plaques d'immatriculation françaises (`AB-123-CD`).
 
@@ -263,7 +278,9 @@ def chercher_plaques(texte: str) -> Iterator[Trouvaille]:
 
 L'option `--only plaque` et l'aide se mettent à jour toutes seules.
 
-## 🔒 Sécurité et limites
+<a id="securite"></a>
+
+## <img src="assets/icons/securite.svg" width="22" height="22" alt=""> Sécurité et limites
 
 **Ce que l'outil garantit**
 
@@ -282,18 +299,24 @@ L'option `--only plaque` et l'aide se mettent à jour toutes seules.
 
 Le nom du fichier n'est pas modifié. Un fichier masqué peut encore permettre d'identifier quelqu'un par recoupement : au sens du RGPD, il ne faut pas le considérer automatiquement comme anonyme.
 
-## 🗺 Feuille de route
+<a id="feuille-de-route"></a>
+
+## <img src="assets/icons/feuille-de-route.svg" width="22" height="22" alt=""> Feuille de route
 
 - [ ] Téléphones d'autres pays
 - [ ] Numéros SIREN et SIRET
 - [ ] Liste personnelle de mots à masquer, par exemple des noms
 - [ ] Fichiers JSON
 
-## 🤝 Contribuer
+<a id="contribuer"></a>
+
+## <img src="assets/icons/contribuer.svg" width="22" height="22" alt=""> Contribuer
 
 Les contributions sont bienvenues : lisez [CONTRIBUTING.md](CONTRIBUTING.md). Ne mettez jamais de vraie donnée personnelle dans un ticket ou une pull request.
 
-## 🌍 English summary
+<a id="english"></a>
+
+## <img src="assets/icons/english.svg" width="22" height="22" alt=""> English summary
 
 `masque-donnees` is a command-line tool that replaces personal data in `.txt`, `.md`, `.log` and `.csv` files with stable placeholders such as `[EMAIL_1]`. It detects emails, IBANs, payment cards, French phone numbers and French social security numbers. It runs entirely offline, never edits the original file and has no runtime dependencies.
 
@@ -304,6 +327,8 @@ python -m pip install .
 masque-donnees exemples/clients.csv
 ```
 
-## 📄 Licence
+<a id="licence"></a>
+
+## <img src="assets/icons/licence.svg" width="22" height="22" alt=""> Licence
 
 Distribué sous [licence MIT](LICENSE).
