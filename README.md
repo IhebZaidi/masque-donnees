@@ -17,7 +17,7 @@
 
 **Découvrir :** [Avant / après](#avant-apres) · [À quoi ça sert](#usages)  
 **Utiliser :** [Installation](#installation) · [Première utilisation](#utilisation) · [Masquer des noms](#mots) · [Avec Docker](#docker) · [Options](#options) · [Données détectées](#donnees)  
-**Comprendre :** [Architecture](#architecture) · [Ajouter un détecteur](#detecteur) · [Sécurité et limites](#securite)  
+**Comprendre :** [Architecture](#architecture) · [Les fonctions](#fonctions) · [Ajouter un détecteur](#detecteur) · [Sécurité et limites](#securite)  
 **Participer :** [Feuille de route](#feuille-de-route) · [Contribuer](#contribuer) · [Licence](#licence)  
 **English:** [English summary](#english)
 
@@ -268,23 +268,57 @@ Formats acceptés : `.txt`, `.md`, `.log` et `.csv`, encodés en UTF-8.
 
 ## <img src="assets/icons/architecture.svg" width="22" height="22" alt=""> Architecture
 
+L'outil est fait de trois fichiers, avec un rôle chacun : `cli.py` parle avec vous, `detectors.py` cherche, `masker.py` remplace.
+
 ```mermaid
 flowchart TD
-    A["Fichier original"] --> B["cli.py<br/>lit les options et le fichier"]
-    B --> C["masker.py<br/>lance les détecteurs"]
-    C --> D["detectors.py<br/>1. E-mails<br/>2. IBAN<br/>3. NIR<br/>4. Cartes<br/>5. Téléphones<br/>6. Votre liste de mots"]
-    D --> E["masker.py<br/>pose les étiquettes"]
-    E --> F{"--dry-run ?"}
+    A["Fichier original"] --> E1["1. Lire la commande<br/>cli.py"]
+    E1 --> E2["2. Ouvrir le fichier<br/>cli.py"]
+    E2 --> E3["3. Chercher et vérifier<br/>detectors.py"]
+    E3 --> E4["4. Neutraliser<br/>masker.py"]
+    E4 -->|détecteur suivant| E3
+    E4 -->|tous terminés| E5["5. Poser les étiquettes<br/>masker.py"]
+    E5 --> F{"--dry-run ?"}
     F -->|Oui| G["Nombre de détections"]
-    F -->|Non| H["Nouveau fichier masqué<br/>et nombre de détections"]
+    F -->|Non| E6["6. Écrire le résultat<br/>cli.py"]
+    E6 --> H["Nouveau fichier masqué<br/>et nombre de détections"]
 
     classDef etape fill:#123f39,stroke:#1f9e89,color:#ffffff
     classDef fichier fill:#ffc857,stroke:#b98512,color:#29330f
-    class B,C,D,E,F etape
+    class E1,E2,E3,E4,E5,E6,F etape
     class A,G,H fichier
 ```
 
-**Pourquoi cet ordre ?** Le premier détecteur qui reconnaît un passage le garde. Un numéro contenu dans une adresse e-mail ou dans un IBAN n'est donc jamais pris pour un téléphone.
+### Étape par étape
+
+Suivons cette phrase, avec une liste `--words` qui contient `Alice` :
+
+```text
+Alice : 06 39 98 12 34 ou +33 6 39 98 12 34
+```
+
+**1. Lire la commande.** L'outil regarde quel fichier traiter et quelles options vous avez choisies. Une option inconnue l'arrête tout de suite.
+
+**2. Ouvrir le fichier.** Il vérifie que le fichier existe, que son format est accepté et qu'il est en UTF-8. L'original est seulement lu.
+
+**3. Chercher et vérifier.** Chaque détecteur parcourt le texte, dans cet ordre : e-mails, IBAN, NIR, cartes, téléphones, puis votre liste. Quand le format contient une clé de contrôle, un calcul confirme le numéro. Ici, le détecteur de téléphones renvoie la position de chaque numéro et une **clé** commune :
+
+| Texte trouvé | Position | Clé |
+|---|---|---|
+| `06 39 98 12 34` | 8 à 22 | `639981234` |
+| `+33 6 39 98 12 34` | 26 à 43 | `639981234` |
+
+**4. Neutraliser.** Après chaque détecteur, les passages trouvés sont cachés aux suivants. Un numéro contenu dans une adresse e-mail ou dans un IBAN n'est donc jamais pris pour un téléphone.
+
+**5. Poser les étiquettes.** Même clé, même étiquette. Les deux écritures du numéro deviennent donc toutes les deux `[TELEPHONE_1]` :
+
+```text
+[MOT_1] : [TELEPHONE_1] ou [TELEPHONE_1]
+```
+
+**6. Écrire le résultat.** L'outil crée un nouveau fichier et affiche le nombre de détections, jamais les données. Avec `--dry-run`, il affiche seulement le nombre.
+
+### Organisation des fichiers
 
 ```text
 masque-donnees/
@@ -294,14 +328,68 @@ masque-donnees/
 │   ├── cli.py           options, lecture, écriture, messages
 │   ├── detectors.py     recherche et vérification des données
 │   └── masker.py        étiquettes stables et remplacement
-├── tests/               tests des trois modules
+├── tests/               tests automatisés
 ├── exemples/            fichiers fictifs
 ├── assets/              images de ce README
-├── .github/workflows/   tests automatiques
+├── .github/workflows/   lancement des tests sur GitHub
 ├── CONTRIBUTING.md      guide de contribution
 ├── Dockerfile           image Docker
 ├── LICENSE              licence MIT
 └── pyproject.toml       installation et configuration
+```
+
+<a id="fonctions"></a>
+
+## <img src="assets/icons/fonctions.svg" width="22" height="22" alt=""> Les fonctions expliquées simplement
+
+### `cli.py` : parler avec l'utilisateur
+
+| Fonction | Ce qu'elle fait |
+|---|---|
+| `main` | Chef d'orchestre : appelle les autres fonctions dans l'ordre et affiche le résumé |
+| `creer_analyseur` | Définit les options et le texte de l'aide |
+| `types_demandes` | Vérifie les types donnés à `--only` |
+| `lire` | Contrôle puis ouvre le fichier à masquer |
+| `lire_mots` | Lit la liste donnée à `--words` |
+| `ecrire` | Crée le nouveau fichier, sans jamais toucher à l'original |
+
+### `detectors.py` : chercher et vérifier
+
+| Fonction | Ce qu'elle fait | Exemple |
+|---|---|---|
+| `chercher_emails` | Cherche la forme `nom@domaine.extension` | `alice@example.com` |
+| `chercher_ibans` | Cherche un code pays suivi du bon nombre de caractères | `FR76 3000…` |
+| `chercher_nirs` | Cherche 15 caractères : sexe, année, mois, lieu, ordre, clé | `1 00 01 99…` |
+| `chercher_cartes` | Cherche une suite de 13 à 19 chiffres | `4111 1111…` |
+| `chercher_telephones` | Cherche un numéro français, en `0…` ou `+33…` | `06 39 98 12 34` |
+| `detecteur_de_mots` | Fabrique un détecteur à partir de votre liste | `Alice` |
+| `compacter` | Retire espaces et tirets pour comparer deux numéros | `06 39…` → `0639…` |
+| `simplifier` | Retire majuscules et accents pour comparer deux mots | `Élodie` → `elodie` |
+
+Trois fonctions servent de contrôle, pour éviter de masquer n'importe quel nombre :
+
+| Fonction | Le calcul, en une phrase |
+|---|---|
+| `iban_valide` | On déplace les 4 premiers caractères à la fin, on change les lettres en nombres, puis on divise par 97 : le reste doit être 1 |
+| `luhn_valide` | En partant de la droite, on double un chiffre sur deux (en retirant 9 si le résultat dépasse 9), puis on additionne tout : le total doit être un multiple de 10 |
+| `nir_valide` | On divise les 13 premiers chiffres par 97 : la clé doit être égale à 97 moins le reste |
+
+### `masker.py` : remplacer
+
+| Fonction | Ce qu'elle fait |
+|---|---|
+| `masquer` | Lance les détecteurs, puis remplace chaque donnée par son étiquette |
+| `_effacer` | Cache un passage déjà trouvé aux détecteurs suivants |
+| `_premier_numero_libre` | Évite de réutiliser une étiquette déjà présente dans le texte |
+
+### L'utiliser dans votre code Python
+
+```python
+from masque_donnees.masker import masquer
+
+texte, comptes = masquer("Écrivez à alice@example.com")
+print(texte)             # Écrivez à [EMAIL_1]
+print(comptes["email"])  # 1
 ```
 
 <a id="detecteur"></a>
