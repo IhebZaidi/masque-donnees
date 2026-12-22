@@ -1,0 +1,5 @@
+# Un mot ou une expression par ligne. Les majuscules et les accents
+# ne comptent pas.
+Alice Exemple
+Alice
+Bruno Fictif

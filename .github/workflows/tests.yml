@@ -37,6 +37,6 @@ jobs:
       - name: Masquer un exemple sans réseau
         run: |
           docker run --rm --network none --user "$(id -u):$(id -g)" \
-            -v "$PWD:/data" masque-donnees exemples/message.txt
+            -v "$PWD:/data" masque-donnees exemples/message.txt --words exemples/mots.txt
           grep -F "[EMAIL_1]" exemples/message.masque.txt
-          ! grep -F "alice@example.com" exemples/message.masque.txt
+          ! grep -Fi "alice" exemples/message.masque.txt

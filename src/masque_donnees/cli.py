@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 from . import __version__
-from .detectors import DETECTEURS
+from .detectors import DETECTEURS, Detecteur, detecteur_de_mots
 from .masker import masquer
 
 EXTENSIONS = (".txt", ".md", ".log", ".csv")
@@ -72,6 +72,10 @@ def creer_analyseur() -> Analyseur:
         help=f"types à masquer, séparés par des virgules : {', '.join(NOMS)}",
     )
     options.add_argument(
+        "--words", metavar="LISTE", type=Path,
+        help="fichier de mots à masquer aussi (noms, entreprises), un par ligne",
+    )
+    options.add_argument(
         "--force", action="store_true", help="remplace le fichier de sortie s'il existe"
     )
     options.add_argument(
@@ -101,9 +105,29 @@ def lire(chemin: Path) -> str:
         ) from None
 
 
-def ecrire(sortie: Path, texte: str, source: Path, force: bool) -> None:
-    if sortie.exists() and sortie.samefile(source):
-        raise Erreur("la sortie doit être différente du fichier original.")
+def lire_mots(chemin: Path) -> Detecteur:
+    """Lit une liste de mots : un par ligne, « # » pour un commentaire."""
+    if not chemin.is_file():
+        raise Erreur(f"liste de mots introuvable : {chemin}")
+    try:
+        lignes = chemin.read_text(encoding="utf-8-sig").splitlines()
+    except UnicodeDecodeError:
+        raise Erreur(
+            f"{chemin.name} n'est pas encodé en UTF-8. Convertissez-le d'abord."
+        ) from None
+    try:
+        return detecteur_de_mots(
+            ligne for ligne in lignes if not ligne.lstrip().startswith("#")
+        )
+    except ValueError:
+        raise Erreur(f"{chemin.name} ne contient aucun mot à masquer.") from None
+
+
+def ecrire(sortie: Path, texte: str, entrees: list[Path], force: bool) -> None:
+    if sortie.exists() and any(sortie.samefile(entree) for entree in entrees):
+        raise Erreur(
+            "la sortie doit être différente du fichier original et de la liste de mots."
+        )
     try:
         with sortie.open("wb" if force else "xb") as flux:
             flux.write(texte.encode("utf-8"))
@@ -117,12 +141,21 @@ def main(argv: list[str] | None = None) -> int:
     options = creer_analyseur().parse_args(argv)
     source = options.fichier
     try:
-        texte, comptes = masquer(lire(source), options.only)
+        original = lire(source)
+        entrees = [source]
+        detecteurs = DETECTEURS
+        seulement = options.only
+        if options.words:
+            entrees.append(options.words)
+            # En dernier : une adresse e-mail qui contient un nom reste entière.
+            detecteurs += (lire_mots(options.words),)
+            seulement = seulement and seulement | {"mot"}
+        texte, comptes = masquer(original, seulement, detecteurs)
         if not options.dry_run:
             sortie = options.output or source.with_name(
                 f"{source.stem}.masque{source.suffix}"
             )
-            ecrire(sortie, texte, source, options.force)
+            ecrire(sortie, texte, entrees, options.force)
     except Erreur as erreur:
         print(f"Erreur : {erreur}", file=sys.stderr)
         return 1

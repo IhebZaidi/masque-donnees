@@ -8,8 +8,10 @@ Deux écritures d'une même donnée doivent produire la même clé.
 from __future__ import annotations
 
 import re
-from collections.abc import Callable, Iterator
+import unicodedata
+from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass
+from functools import lru_cache
 
 Trouvaille = tuple[int, int, str]
 
@@ -174,3 +176,68 @@ DETECTEURS = (
     Detecteur("carte", "CARTE", chercher_cartes),
     Detecteur("telephone", "TELEPHONE", chercher_telephones),
 )
+
+
+# --- Mots fournis par l'utilisateur --------------------------------------------
+
+ACCENTS = "\u0300-\u036f"  # accents écrits séparément de leur lettre
+MOT = re.compile(rf"[^\W_](?:[^\W_]|[{ACCENTS}])*")
+LIAISONS = " \u00a0\u202f\u2010\u2011-"  # espaces et traits d'union
+APOSTROPHES = "'\u2019"
+
+
+def simplifier(texte: str) -> str:
+    """Retire majuscules et accents, sans changer la longueur du texte."""
+    return texte.translate(
+        {ord(c): unicodedata.normalize("NFD", c)[0].lower()[0] for c in set(texte)}
+    )
+
+
+def _canonique(expression: str) -> str:
+    """Forme commune : « Jean-Éric » et « jean eric » deviennent identiques."""
+    sans_accents = re.sub(f"[{ACCENTS}]", "", simplifier(expression))
+    sans_accents = re.sub(f"[{APOSTROPHES}]", "'", sans_accents)
+    unifiee = re.sub(rf"[\s{LIAISONS}]+", " ", sans_accents)
+    # Les signes placés autour (guillemets, parenthèses...) ne comptent pas.
+    return re.sub(r"^[\W_]+|[\W_]+$", "", unifiee)
+
+
+@lru_cache(maxsize=None)
+def _motif(canonique: str) -> re.Pattern[str]:
+    morceaux = []
+    for c in canonique:
+        if c == " ":
+            morceaux.append(f"[{LIAISONS}]+")
+        elif c == "'":
+            morceaux.append(f"[{APOSTROPHES}]")
+        else:
+            morceaux.append(f"{re.escape(c)}[{ACCENTS}]*")
+    return re.compile("".join(morceaux) + r"(?![^\W_])")
+
+
+def detecteur_de_mots(expressions: Iterable[str]) -> Detecteur:
+    """Crée un détecteur pour une liste de mots ou d'expressions."""
+    # Rangement par premier mot : la vitesse dépend peu de la taille de la
+    # liste. Les plus longues d'abord : « Alice Martin » avant « Alice ».
+    par_debut: dict[str, list[str]] = {}
+    for cle in sorted({_canonique(e) for e in expressions} - {""}, key=len, reverse=True):
+        debut = MOT.match(cle).group()
+        par_debut.setdefault(debut, []).append(cle)
+    if not par_debut:
+        raise ValueError("aucun mot à masquer")
+
+    def chercher(texte: str) -> Iterator[Trouvaille]:
+        simple = simplifier(texte)
+        fin_precedente = 0
+        for m in MOT.finditer(simple):
+            if m.start() < fin_precedente:
+                continue
+            debut = re.sub(f"[{ACCENTS}]", "", m.group())
+            for cle in par_debut.get(debut, ()):
+                trouve = _motif(cle).match(simple, m.start())
+                if trouve:
+                    fin_precedente = trouve.end()
+                    yield m.start(), fin_precedente, cle
+                    break
+
+    return Detecteur("mot", "MOT", chercher)

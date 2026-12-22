@@ -11,12 +11,12 @@
 ![Terminal : l'outil masque un message, puis affiche le résultat](assets/demo.svg)
 
 > [!WARNING]
-> La détection n'est pas parfaite. Les **noms et les adresses postales ne sont pas détectés**. Relisez toujours le résultat avant de le partager.
+> La détection n'est pas parfaite. Les **noms et les adresses postales ne sont pas détectés automatiquement** : donnez-les vous-même avec [`--words`](#mots). Relisez toujours le résultat avant de le partager.
 
 ## Sommaire
 
 **Découvrir :** [Avant / après](#avant-apres) · [À quoi ça sert](#usages)  
-**Utiliser :** [Installation](#installation) · [Première utilisation](#utilisation) · [Avec Docker](#docker) · [Options](#options) · [Données détectées](#donnees)  
+**Utiliser :** [Installation](#installation) · [Première utilisation](#utilisation) · [Masquer des noms](#mots) · [Avec Docker](#docker) · [Options](#options) · [Données détectées](#donnees)  
 **Comprendre :** [Architecture](#architecture) · [Ajouter un détecteur](#detecteur) · [Sécurité et limites](#securite)  
 **Participer :** [Feuille de route](#feuille-de-route) · [Contribuer](#contribuer) · [Licence](#licence)  
 **English:** [English summary](#english)
@@ -43,7 +43,7 @@ id;nom;email;telephone;iban
 3;Alice Exemple;[EMAIL_1];[TELEPHONE_1];[IBAN_1]
 ```
 
-Les lignes 1 et 3 désignent la même personne : elles reçoivent **les mêmes étiquettes**, même si les données sont écrites différemment. Le fichier reste donc exploitable. Les noms, eux, sont toujours là : c'est une limite connue.
+Les lignes 1 et 3 désignent la même personne : elles reçoivent **les mêmes étiquettes**, même si les données sont écrites différemment. Le fichier reste donc exploitable. Les noms, eux, sont toujours là : [ajoutez une liste de mots](#mots) pour les masquer aussi.
 
 <a id="usages"></a>
 
@@ -133,7 +133,56 @@ Mon numéro de sécurité sociale fictif : [NIR_1].
 Vous pouvez aussi appeler le [TELEPHONE_1].
 ```
 
-Le prénom « Alice » est resté : à vous de le retirer si nécessaire.
+Le prénom « Alice » est resté. La section suivante montre comment le masquer.
+
+<a id="mots"></a>
+
+## <img src="assets/icons/mots.svg" width="22" height="22" alt=""> Masquer des noms
+
+L'outil ne devine pas les noms, mais vous pouvez lui donner la liste de ceux à masquer : personnes, entreprises, projets, villes…
+
+**1.** Créez un fichier `mes-mots.txt`, encodé en UTF-8, avec un mot ou une expression par ligne. Exemple avec [`exemples/mots.txt`](exemples/mots.txt) :
+
+```text
+# Un mot ou une expression par ligne. Les majuscules et les accents
+# ne comptent pas.
+Alice Exemple
+Alice
+Bruno Fictif
+```
+
+**2.** Ajoutez l'option `--words` :
+
+```console
+$ masque-donnees exemples/clients.csv --words exemples/mots.txt
+Données trouvées :
+  email      3
+  iban       3
+  nir        0
+  carte      0
+  telephone  3
+  mot        3
+  total      12
+Fichier créé : exemples/clients.masque.csv
+Relisez-le avant de le partager : la détection n'est pas parfaite.
+```
+
+**3.** Les noms ont disparu :
+
+```text
+id;nom;email;telephone;iban
+1;[MOT_1];[EMAIL_1];[TELEPHONE_1];[IBAN_1]
+2;[MOT_2];[EMAIL_2];[TELEPHONE_2];[IBAN_2]
+3;[MOT_1];[EMAIL_1];[TELEPHONE_1];[IBAN_1]
+```
+
+- Les majuscules, les accents et les traits d'union ne comptent pas : `Jean-Éric` masque aussi `jean eric`.
+- Seuls les mots entiers sont masqués : `Alice` ne touche pas à `Malice`.
+- Les fautes de frappe, les pluriels et les surnoms ne sont pas reconnus : ajoutez-les à la liste.
+- Avec `--only`, la liste s'ajoute aux types choisis.
+
+> [!IMPORTANT]
+> Votre liste contient des données personnelles. Ne la partagez pas avec le fichier masqué. Dans ce projet, Git ignore `mes-mots.txt`.
 
 <a id="docker"></a>
 
@@ -170,6 +219,7 @@ docker run --rm --network none --user "$(id -u):$(id -g)" -v "${PWD}:/data" masq
 | `-o SORTIE`, `--output SORTIE` | Choisit le fichier à créer. Par défaut : `nom.masque.ext`, à côté de l'original. |
 | `--dry-run` | Compte les données sans créer de fichier. |
 | `--only TYPES` | Masque seulement certains types, par exemple `--only email,iban`. |
+| `--words LISTE` | Masque aussi les mots d'une liste, un par ligne. |
 | `--force` | Remplace le fichier de sortie s'il existe déjà. |
 | `--version` | Affiche la version. |
 | `-h`, `--help` | Affiche l'aide. |
@@ -190,6 +240,8 @@ Options:
   --dry-run            compte les données sans créer de fichier
   --only TYPES         types à masquer, séparés par des virgules : email, iban, nir,
                        carte, telephone
+  --words LISTE        fichier de mots à masquer aussi (noms, entreprises), un par
+                       ligne
   --force              remplace le fichier de sortie s'il existe
   --version            affiche la version
   -h, --help           affiche cette aide
@@ -210,6 +262,7 @@ Formats acceptés : `.txt`, `.md`, `.log` et `.csv`, encodés en UTF-8.
 | `nir` | `1 00 01 99 999 999 80` | `[NIR_1]` | Clé de contrôle, Corse incluse |
 | `carte` | `4111 1111 1111 1111` | `[CARTE_1]` | Algorithme de Luhn |
 | `telephone` | `06 39 98 12 34`, `+33 6 39 98 12 34` | `[TELEPHONE_1]` | Format français |
+| `mot` | `Alice Exemple` | `[MOT_1]` | Présent dans votre liste `--words` |
 
 <a id="architecture"></a>
 
@@ -219,7 +272,7 @@ Formats acceptés : `.txt`, `.md`, `.log` et `.csv`, encodés en UTF-8.
 flowchart TD
     A["Fichier original"] --> B["cli.py<br/>lit les options et le fichier"]
     B --> C["masker.py<br/>lance les détecteurs"]
-    C --> D["detectors.py<br/>1. E-mails<br/>2. IBAN<br/>3. NIR<br/>4. Cartes<br/>5. Téléphones"]
+    C --> D["detectors.py<br/>1. E-mails<br/>2. IBAN<br/>3. NIR<br/>4. Cartes<br/>5. Téléphones<br/>6. Votre liste de mots"]
     D --> E["masker.py<br/>pose les étiquettes"]
     E --> F{"--dry-run ?"}
     F -->|Oui| G["Nombre de détections"]
@@ -291,7 +344,8 @@ L'option `--only plaque` et l'aide se mettent à jour toutes seules.
 
 **Ce qu'il ne fait pas**
 
-- Il ne détecte ni les noms, ni les adresses postales, ni les dates de naissance.
+- Il ne devine ni les noms, ni les adresses postales, ni les dates de naissance. L'option `--words` masque seulement ce que vous listez.
+- Il n'utilise pas d'intelligence artificielle et ne comprend pas le sens du texte.
 - Il ne reconnaît que les téléphones au format français métropolitain (`0…` ou `+33`).
 - Il manque les numéros abîmés par un tableur, par exemple sans le `0` initial.
 - Il manque les numéros coupés par un retour à la ligne et ceux dont la clé est fausse ou absente.
@@ -305,7 +359,6 @@ Le nom du fichier n'est pas modifié. Un fichier masqué peut encore permettre d
 
 - [ ] Téléphones d'autres pays
 - [ ] Numéros SIREN et SIRET
-- [ ] Liste personnelle de mots à masquer, par exemple des noms
 - [ ] Fichiers JSON
 
 <a id="contribuer"></a>
@@ -320,7 +373,7 @@ Les contributions sont bienvenues : lisez [CONTRIBUTING.md](CONTRIBUTING.md). Ne
 
 `masque-donnees` is a command-line tool that replaces personal data in `.txt`, `.md`, `.log` and `.csv` files with stable placeholders such as `[EMAIL_1]`. It detects emails, IBANs, payment cards, French phone numbers and French social security numbers. It runs entirely offline, never edits the original file and has no runtime dependencies.
 
-Names and postal addresses are **not** detected, so always review the output before sharing it.
+Names and postal addresses are **not** detected automatically: list them in a text file and pass it with `--words`. Always review the output before sharing it.
 
 ```bash
 python -m pip install .
