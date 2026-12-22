@@ -19,6 +19,7 @@
 - [À quoi ça sert](#-à-quoi-ça-sert)
 - [Installation](#-installation)
 - [Première utilisation](#-première-utilisation)
+- [Avec Docker](#-avec-docker)
 - [Options](#-options)
 - [Données détectées](#-données-détectées)
 - [Architecture](#-architecture)
@@ -134,6 +135,30 @@ Vous pouvez aussi appeler le [TELEPHONE_1].
 
 Le prénom « Alice » est resté : à vous de le retirer si nécessaire.
 
+## 🐳 Avec Docker
+
+Pour utiliser l'outil sans installer Python. Depuis le dossier du projet, construisez l'image une seule fois :
+
+```bash
+docker build -t masque-donnees .
+```
+
+Placez-vous ensuite dans le dossier qui contient vos fichiers. Sous Windows (PowerShell) et macOS :
+
+```bash
+docker run --rm --network none -v "${PWD}:/data" masque-donnees exemples/message.txt
+```
+
+Sous Linux, ajoutez votre identifiant pour que le fichier créé vous appartienne :
+
+```bash
+docker run --rm --network none --user "$(id -u):$(id -g)" -v "${PWD}:/data" masque-donnees exemples/message.txt
+```
+
+- `--network none` coupe le réseau du conteneur : vos données ne peuvent pas en sortir par Internet.
+- `-v "${PWD}:/data"` donne accès au dossier courant, et à lui seul. Utilisez des chemins relatifs à ce dossier.
+- Le conteneur ne tourne pas en administrateur et disparaît après usage. Le fichier masqué reste dans votre dossier.
+
 ## 🎛 Options
 
 | Option | Effet |
@@ -208,6 +233,7 @@ masque-donnees/
 ├── assets/              images de ce README
 ├── .github/workflows/   tests automatiques
 ├── CONTRIBUTING.md      guide de contribution
+├── Dockerfile           image Docker
 ├── LICENSE              licence MIT
 └── pyproject.toml       installation et configuration
 ```

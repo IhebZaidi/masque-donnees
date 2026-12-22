@@ -28,3 +28,15 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: python -m pip install ".[dev]"
       - run: python -m pytest
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker build -t masque-donnees .
+      - name: Masquer un exemple sans réseau
+        run: |
+          docker run --rm --network none --user "$(id -u):$(id -g)" \
+            -v "$PWD:/data" masque-donnees exemples/message.txt
+          grep -F "[EMAIL_1]" exemples/message.masque.txt
+          ! grep -F "alice@example.com" exemples/message.masque.txt

@@ -1,0 +1,8 @@
+# Seuls les fichiers utiles à l'installation entrent dans l'image.
+*
+!pyproject.toml
+!README.md
+!LICENSE
+!src
+**/__pycache__
+**/*.egg-info
